@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sourcecheck-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-18",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "APP_VERSION": "0.1.0",
+    "FRONTEND_ORIGIN": "https://sourcecheck.pages.dev",
+    "ALLOWED_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173,https://sourcecheck.pages.dev",
+    "GITHUB_API_URL": "https://api.github.com",
+    "RATE_LIMIT_ENABLED": "true",
+    "SCHEDULER_ENABLED": "true",
+    "FRESHNESS_DAYS": "7",
+    "REVIEW_VALID_DAYS": "365"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sourcecheck-db",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": {
+    "crons": ["15 3 * * *"]
+  }
+}
