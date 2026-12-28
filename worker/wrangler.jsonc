@@ -3,6 +3,7 @@
   "name": "sourcecheck-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-18",
+  "account_id": "a652b92d821a85896ce7c54b077abf3a",
   "workers_dev": true,
   "preview_urls": false,
   "observability": {
@@ -23,6 +24,7 @@
     {
       "binding": "DB",
       "database_name": "sourcecheck-db",
+      "database_id": "1bb19396-3b87-43b3-91e7-0ceff88160bd",
       "migrations_dir": "migrations"
     }
   ],

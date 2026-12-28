@@ -19,7 +19,7 @@ Every decision is made by code, not a model. Unclear or conditional cases are qu
 
 ## Current status
 
-Milestone 1 — Worker API, D1 schema, deterministic policy, receipts and badges, admin review endpoints, cron freshness refresh, and integration tests. A React web app is next.
+Milestone 2 — Worker API, D1 schema, deterministic policy, receipts and badges, admin review endpoints, authenticated MCP server, cron freshness refresh, and integration tests. A React web app (FreeVault dark burgundy + glass design) is next.
 
 ## API overview
 
@@ -40,6 +40,39 @@ Milestone 1 — Worker API, D1 schema, deterministic policy, receipts and badges
 | `GET` | `/api/admin/audit-logs` | Audit trail (bearer token) |
 
 Admin endpoints require `Authorization: Bearer <ADMIN_API_TOKEN>`. In production the documented local token `sourcecheck-local-admin` is rejected; set a real Worker secret.
+
+## Verification MCP
+
+A stateless Streamable HTTP MCP server is mounted at `/mcp` and protected by the same administrator bearer token (separate rate-limit bucket). Browser origins are restricted to `sourcecheck.pages.dev` and localhost; origin-less MCP clients work normally.
+
+| Tool | Purpose |
+| --- | --- |
+| `get_status` | Resource counts, receipts, stale evidence, and expired reviews |
+| `get_receipt` | Inspect a receipt by id with its digest and check history |
+| `get_resource` | Look up a resource by id or submission input with its latest receipt |
+| `list_review_queue` | List quarantined/rejected resources with plain-language reasons |
+| `check_submission` | Run the deterministic policy on an input and issue a receipt |
+| `review_resource` | Record a human permission decision with HTTPS evidence |
+| `refresh_due` | Re-check up to 20 due GitHub repositories |
+| `get_audit_logs` | Recent submissions, reviews, and refresh events |
+
+Client configuration (the client must support an `Authorization` header):
+
+```json
+{
+  "mcpServers": {
+    "sourcecheck": {
+      "type": "http",
+      "url": "https://sourcecheck-api.yasinshaiksk23.workers.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_ADMIN_API_TOKEN"
+      }
+    }
+  }
+}
+```
+
+All approvals remain deterministic; MCP tools can only supply evidence, run checks, and advance safe batches.
 
 ## Local development
 
@@ -64,7 +97,7 @@ npx wrangler secret put GITHUB_TOKEN   # optional, raises GitHub API rate limit
 npm run deploy
 ```
 
-Add a `database_id` for `sourcecheck-db` to `worker/wrangler.jsonc` after creating the D1 database with `npx wrangler d1 create sourcecheck-db`.
+`worker/wrangler.jsonc` already contains the `sourcecheck-db` binding and `database_id`.
 
 ## Tests
 

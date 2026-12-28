@@ -12,6 +12,8 @@
     "db:migrate:remote": "wrangler d1 migrations apply sourcecheck-db --remote"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "agents": "^0.37.1",
     "hono": "4.13.27",
     "zod": "^4.6.7"
   },
