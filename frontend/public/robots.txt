@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sourcecheck-76c.pages.dev/sitemap.xml

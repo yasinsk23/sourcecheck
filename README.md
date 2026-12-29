@@ -1,5 +1,10 @@
 # SourceCheck
 
+[![CI](https://github.com/yasinsk23/sourcecheck/actions/workflows/ci.yml/badge.svg)](https://github.com/yasinsk23/sourcecheck/actions/workflows/ci.yml)
+[![Deploy Worker](https://github.com/yasinsk23/sourcecheck/actions/workflows/deploy.yml/badge.svg)](https://github.com/yasinsk23/sourcecheck/actions/workflows/deploy.yml)
+[![Live app](https://img.shields.io/badge/live-app-e04a70)](https://sourcecheck-76c.pages.dev)
+[![API](https://img.shields.io/badge/live-API-15803d)](https://sourcecheck-api.yasinshaiksk23.workers.dev/api/health)
+
 **Deterministic permission and provenance receipts for open-source projects and linked resources.**
 
 **Live app: <https://sourcecheck-76c.pages.dev>**  
@@ -22,7 +27,7 @@ Every decision is made by code, not a model. Unclear or conditional cases are qu
 
 ## Current status
 
-Milestone 5 — Worker API + D1, deterministic policy, receipts and SVG badges with `/api/verify`, admin review endpoints, authenticated MCP server, cron freshness refresh, a React web app in FreeVault's dark burgundy + glass design (dark/light theme; Check, Receipt, Directory, Admin console), 40 verified starter receipts plus 6 quarantine examples, and automated GitHub → Cloudflare deploys.
+Milestone 6 — Worker API + D1, deterministic policy, receipts and SVG badges with `/api/verify`, public trust queue, admin review endpoints, authenticated MCP server, cron freshness refresh, a React web app in FreeVault's dark burgundy + glass design (dark/light theme; Check, Receipt, Directory, Review queue, Admin console), SEO metadata, a zero-dependency verification CLI, 40 verified starter receipts plus 6 quarantine examples, and automated GitHub → Cloudflare deploys.
 
 ## API overview
 
@@ -35,6 +40,7 @@ Milestone 5 — Worker API + D1, deterministic policy, receipts and SVG badges w
 | `GET` | `/api/receipts/{id}` | Public receipt with reasons, obligations, evidence, and digest |
 | `GET` | `/api/receipts/{id}/badge` | Embeddable SVG status badge |
 | `POST` | `/api/verify` | Verify a receipt digest and compare with the current verdict |
+| `GET` | `/api/queue` | Public trust queue of quarantined items (no private evidence) |
 | `GET` | `/api/resources` | Published resources (paginated) |
 | `GET` | `/api/resources/{id}` | Resource with receipt history and check log |
 | `GET` | `/api/admin/stats` | Resource and receipt counts (bearer token) |
@@ -144,6 +150,18 @@ node scripts/seed-directory.mjs --api https://sourcecheck-api.yasinshaiksk23.wor
 
 Set `GITHUB_TOKEN` as a Worker secret first to stay inside GitHub's API rate limit.
 
+## Verification CLI
+
+`cli/` ships a zero-dependency Node CLI (`sourcecheck-cli`) that fetches a receipt and recomputes its canonical SHA-256 digest locally:
+
+```powershell
+cd cli
+node src/index.mjs facebook/react
+node src/index.mjs https://example.org/assets/font.woff2 --check --json
+```
+
+It reports whether the local digest matches, whether the receipt is still current (`/api/verify`), the plain-language reasons and obligations, and the badge/JSON URLs. Run `npm test` in `cli/` for its local mock-server test suite.
+
 ## Tests
 
 Worker integration tests run in `@cloudflare/vitest-pool-workers` against a migrated local D1 database with GitHub API responses stubbed:
@@ -162,4 +180,4 @@ npm test
 npm run build
 ```
 
-Both suites run automatically in GitHub Actions on pushes to `main` and pull requests.
+All three suites (Worker, frontend, CLI) run automatically in GitHub Actions on pushes to `main` and pull requests.

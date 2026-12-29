@@ -1,0 +1,22 @@
+{
+  "name": "sourcecheck-cli",
+  "version": "0.1.0",
+  "description": "Verify SourceCheck permission receipts locally from the command line",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "sourcecheck": "./src/index.mjs"
+  },
+  "files": ["src", "README.md"],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yasinsk23/sourcecheck.git"
+  },
+  "homepage": "https://sourcecheck-76c.pages.dev"
+}

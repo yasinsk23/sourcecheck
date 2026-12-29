@@ -88,6 +88,37 @@ describe("Badges and receipt verification", () => {
     expect(invalidBody.recomputed_digest).not.toBe(first.receipt.digest);
   });
 
+  it("publishes quarantined items on the trust queue without private evidence", async () => {
+    const created = await post("/api/checks", { input: "https://example.org/public/statement" });
+    const createdBody = (await created.json()) as { resource: { id: number } };
+    await SELF.fetch(`https://example.com/api/admin/resources/${createdBody.resource.id}/review`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer test-admin-token",
+      },
+      body: JSON.stringify({
+        decision: "publish",
+        permission_basis: "explicit_permission",
+        permission_evidence_url: "https://example.org/private/evidence",
+        actor: "secret-reviewer",
+      }),
+    });
+    const response = await SELF.fetch("https://example.com/api/queue");
+    expect(response.status).toBe(200);
+    const data = (await response.json()) as { items: Record<string, unknown>[] };
+    expect(data.items.length).toBe(0);
+
+    await post("/api/checks", { input: "https://example.org/unclear/license" });
+    const queue = await SELF.fetch("https://example.com/api/queue");
+    const queued = (await queue.json()) as { count: number; items: Record<string, unknown>[] };
+    expect(queued.count).toBe(1);
+    expect(queued.items[0].url).toBe("https://example.org/unclear/license");
+    expect(queued.items[0].reasons).toBeDefined();
+    expect(JSON.stringify(queued.items[0])).not.toContain("private/evidence");
+    expect(JSON.stringify(queued.items[0])).not.toContain("secret-reviewer");
+  });
+
   it("issues a new version when human review changes the verdict", async () => {
     const created = await post("/api/checks", { input: "https://example.org/assets/palette.ico" });
     const first = (await created.json()) as {

@@ -178,6 +178,29 @@ app.get("/api/receipts/:id/badge", async (c) => {
   });
 });
 
+/** Public trust queue: quarantined items and plain-language reasons, without private evidence. */
+app.get("/api/queue", async (c) => {
+  const limit = Math.min(50, Math.max(1, Number(c.req.query("limit") ?? 25) || 25));
+  const rows = await c.env.DB
+    .prepare(
+      "SELECT * FROM resources WHERE status = 'quarantine' ORDER BY updated_at DESC LIMIT ?",
+    )
+    .bind(limit)
+    .all<ResourceRow>();
+  return jsonResponse({
+    count: rows.results.length,
+    items: rows.results.map((row) => ({
+      title: row.title,
+      url: row.url,
+      kind: row.kind,
+      license_spdx: row.license_spdx,
+      license_evidence_url: row.license_evidence_url,
+      reasons: JSON.parse(row.reasons_json || "[]"),
+      last_checked_at: row.last_checked_at,
+    })),
+  });
+});
+
 /** Verify a receipt's canonical digest and compare it with the current verdict. */
 app.post("/api/verify", async (c) => {
   let body: Record<string, unknown>;
@@ -390,6 +413,7 @@ app.get("/", (c) => {
       "/api/lookup",
       "/api/receipts/{id}",
       "/api/verify",
+      "/api/queue",
       "/api/resources",
       "/mcp",
     ],

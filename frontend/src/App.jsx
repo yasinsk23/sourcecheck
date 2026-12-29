@@ -5,6 +5,7 @@ import { applyTheme, readTheme } from "./theme.js";
 import HomePage from "./pages/HomePage.jsx";
 import ReceiptPage from "./pages/ReceiptPage.jsx";
 import DirectoryPage from "./pages/DirectoryPage.jsx";
+import QueuePage from "./pages/QueuePage.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
 
 export default function App() {
@@ -39,6 +40,7 @@ export default function App() {
                   Check
                 </NavLink>
                 <NavLink to="/directory">Directory</NavLink>
+                <NavLink to="/queue">Review queue</NavLink>
                 <NavLink to="/admin">Admin</NavLink>
               </nav>
               <button
@@ -59,6 +61,7 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/receipt/:id" element={<ReceiptPage />} />
             <Route path="/directory" element={<DirectoryPage />} />
+            <Route path="/queue" element={<QueuePage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>

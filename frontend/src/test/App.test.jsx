@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+
 import App from "../App.jsx";
 
 function mockFetch(handler) {
@@ -56,6 +57,38 @@ describe("SourceCheck UI", () => {
       "href",
       "/receipt/sc_test123",
     );
+  });
+
+  it("shows the public review queue with plain-language reasons", async () => {
+    mockFetch((url) => {
+      if (url.includes("/api/queue")) {
+        return jsonResponse({
+          count: 1,
+          items: [
+            {
+              title: "python/cpython",
+              url: "https://github.com/python/cpython",
+              kind: "github_repo",
+              license_spdx: null,
+              reasons: ["No machine-readable SPDX license was found."],
+              last_checked_at: "2026-12-29T00:00:00.000Z",
+            },
+          ],
+        });
+      }
+      return jsonResponse({});
+    });
+    render(<App />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("link", { name: "Review queue" }));
+    });
+    expect(await screen.findByText("python/cpython")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("Loading review queue…")).not.toBeInTheDocument());
+    expect(screen.getByText("Public review queue")).toBeInTheDocument();
+    expect(screen.getByText("No machine-readable SPDX license was found.")).toBeInTheDocument();
+    await act(async () => {
+      await Promise.resolve();
+    });
   });
 
   it("toggles and persists the light theme", () => {

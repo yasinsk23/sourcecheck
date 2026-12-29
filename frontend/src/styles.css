@@ -803,6 +803,39 @@ code,
   color: var(--text-muted);
 }
 
+.queue-list {
+  display: grid;
+  gap: 16px;
+}
+
+.queue-card {
+  display: grid;
+  gap: 10px;
+}
+
+.queue-card h3 {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.queue-reason {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(217, 119, 6, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.queue-reason svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--warning);
+}
+
 /* ---------- Admin ---------- */
 
 .admin-login {
