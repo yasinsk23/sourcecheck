@@ -2,6 +2,9 @@
 
 **Deterministic permission and provenance receipts for open-source projects and linked resources.**
 
+**Live app: <https://sourcecheck.pages.dev>**  
+**Live API: <https://sourcecheck-api.yasinshaiksk23.workers.dev>**
+
 SourceCheck answers one question plainly: *"Am I allowed to use, embed, or redistribute this thing, and is the evidence still fresh?"* It is the generalized version of the trust pipeline behind [FreeVault](https://github.com/yasinsk23/freevault) (license evidence and redistribution policy) and [OpenStream](https://github.com/yasinsk23/openstream) (source provenance, human permission review, expiry, and stream health).
 
 Every decision is made by code, not a model. Unclear or conditional cases are quarantined with a plain-language reason, and every verdict produces a hashed, versioned receipt with an embeddable SVG badge.
@@ -19,7 +22,7 @@ Every decision is made by code, not a model. Unclear or conditional cases are qu
 
 ## Current status
 
-Milestone 2 — Worker API, D1 schema, deterministic policy, receipts and badges, admin review endpoints, authenticated MCP server, cron freshness refresh, and integration tests. A React web app (FreeVault dark burgundy + glass design) is next.
+Milestone 3 — Worker API + D1, deterministic policy, receipts and SVG badges, admin review endpoints, authenticated MCP server, cron freshness refresh, and a React web app in FreeVault's dark burgundy + glass design (Check, Receipt, Directory, Admin console).
 
 ## API overview
 
@@ -87,7 +90,19 @@ npm run dev
 
 The Worker listens on `http://127.0.0.1:8787`. Set `ADMIN_API_TOKEN=sourcecheck-local-admin` in `worker/.dev.vars` for local admin review.
 
+In a second terminal, start the React frontend:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173>. Vite proxies `/api` to the local Worker. For production builds set `VITE_API_URL=https://sourcecheck-api.yasinshaiksk23.workers.dev`.
+
 ## Deploy to Cloudflare
+
+Worker and D1:
 
 ```powershell
 cd worker
@@ -99,7 +114,23 @@ npm run deploy
 
 `worker/wrangler.jsonc` already contains the `sourcecheck-db` binding and `database_id`.
 
+Frontend on Cloudflare Pages (connected to `yasinsk23/sourcecheck`, root directory `frontend`, build `npm run build`, output `dist`, env `VITE_API_URL=https://sourcecheck-api.yasinshaiksk23.workers.dev`):
+
+```powershell
+cf.cmd pages deployments create sourcecheck --branch main
+```
+
+Or deploy directly from `frontend/dist` with Wrangler:
+
+```powershell
+cd frontend
+npm run build
+npx wrangler pages deploy dist --project-name sourcecheck
+```
+
 ## Tests
+
+Worker integration tests run in `@cloudflare/vitest-pool-workers` against a migrated local D1 database with GitHub API responses stubbed:
 
 ```powershell
 cd worker
@@ -107,4 +138,12 @@ npm run typecheck
 npm test
 ```
 
-Integration tests run in `@cloudflare/vitest-pool-workers` against a migrated local D1 database with GitHub API responses stubbed.
+Frontend tests use Vitest + Testing Library:
+
+```powershell
+cd frontend
+npm test
+npm run build
+```
+
+Both suites run automatically in GitHub Actions on pushes to `main` and pull requests.

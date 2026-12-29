@@ -135,7 +135,11 @@ app.get("/api/lookup", async (c) => {
     .bind(resource.id)
     .first<ReceiptRow>();
   if (!receipt) return errorResponse(404, "No receipt found for this resource.");
-  return jsonResponse({ resource: resourcePublic(resource), receipt: serializeReceipt(receipt, resource) });
+  return jsonResponse({
+    resource: resourcePublic(resource),
+    receipt: serializeReceipt(receipt, resource),
+    latest_receipt_id: receipt.id,
+  });
 });
 
 app.get("/api/receipts/:id", async (c) => {
@@ -173,15 +177,19 @@ app.get("/api/resources", async (c) => {
     .first<{ count: number }>();
   const rows = await c.env.DB
     .prepare(
-      "SELECT * FROM resources WHERE status = 'published' ORDER BY updated_at DESC LIMIT ? OFFSET ?",
+      `SELECT r.*, (SELECT id FROM receipts WHERE resource_id = r.id ORDER BY version DESC LIMIT 1) AS latest_receipt_id
+       FROM resources r WHERE r.status = 'published' ORDER BY r.updated_at DESC LIMIT ? OFFSET ?`,
     )
     .bind(pageSize, (page - 1) * pageSize)
-    .all<ResourceRow>();
+    .all<ResourceRow & { latest_receipt_id: string | null }>();
   return jsonResponse({
     page,
     page_size: pageSize,
     total: Number(total?.count ?? 0),
-    items: rows.results.map(resourcePublic),
+    items: rows.results.map((row) => ({
+      ...resourcePublic(row),
+      latest_receipt_id: row.latest_receipt_id,
+    })),
   });
 });
 
@@ -223,12 +231,19 @@ app.get("/api/admin/resources", async (c) => {
   const status = c.req.query("status") ?? "all";
   const limit = Math.min(100, Math.max(1, Number(c.req.query("limit") ?? 50) || 50));
   const sql = status === "all"
-    ? "SELECT * FROM resources ORDER BY updated_at DESC LIMIT ?"
-    : "SELECT * FROM resources WHERE status = ? ORDER BY updated_at DESC LIMIT ?";
+    ? `SELECT r.*, (SELECT id FROM receipts WHERE resource_id = r.id ORDER BY version DESC LIMIT 1) AS latest_receipt_id
+       FROM resources r ORDER BY r.updated_at DESC LIMIT ?`
+    : `SELECT r.*, (SELECT id FROM receipts WHERE resource_id = r.id ORDER BY version DESC LIMIT 1) AS latest_receipt_id
+       FROM resources r WHERE r.status = ? ORDER BY r.updated_at DESC LIMIT ?`;
   const rows = status === "all"
-    ? await c.env.DB.prepare(sql).bind(limit).all<ResourceRow>()
-    : await c.env.DB.prepare(sql).bind(status, limit).all<ResourceRow>();
-  return jsonResponse({ items: rows.results.map(resourcePublic) });
+    ? await c.env.DB.prepare(sql).bind(limit).all<ResourceRow & { latest_receipt_id: string | null }>()
+    : await c.env.DB.prepare(sql).bind(status, limit).all<ResourceRow & { latest_receipt_id: string | null }>();
+  return jsonResponse({
+    items: rows.results.map((row) => ({
+      ...resourcePublic(row),
+      latest_receipt_id: row.latest_receipt_id,
+    })),
+  });
 });
 
 app.patch("/api/admin/resources/:id/review", async (c) => {
