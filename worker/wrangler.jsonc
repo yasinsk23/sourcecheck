@@ -12,8 +12,8 @@
   "vars": {
     "ENVIRONMENT": "production",
     "APP_VERSION": "0.1.0",
-    "FRONTEND_ORIGIN": "https://sourcecheck.pages.dev",
-    "ALLOWED_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173,https://sourcecheck.pages.dev",
+    "FRONTEND_ORIGIN": "https://sourcecheck-76c.pages.dev",
+    "ALLOWED_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173,https://sourcecheck-76c.pages.dev",
     "GITHUB_API_URL": "https://api.github.com",
     "RATE_LIMIT_ENABLED": "true",
     "SCHEDULER_ENABLED": "true",

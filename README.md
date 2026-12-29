@@ -2,7 +2,7 @@
 
 **Deterministic permission and provenance receipts for open-source projects and linked resources.**
 
-**Live app: <https://sourcecheck.pages.dev>**  
+**Live app: <https://sourcecheck-76c.pages.dev>**  
 **Live API: <https://sourcecheck-api.yasinshaiksk23.workers.dev>**
 
 SourceCheck answers one question plainly: *"Am I allowed to use, embed, or redistribute this thing, and is the evidence still fresh?"* It is the generalized version of the trust pipeline behind [FreeVault](https://github.com/yasinsk23/freevault) (license evidence and redistribution policy) and [OpenStream](https://github.com/yasinsk23/openstream) (source provenance, human permission review, expiry, and stream health).
@@ -46,7 +46,7 @@ Admin endpoints require `Authorization: Bearer <ADMIN_API_TOKEN>`. In production
 
 ## Verification MCP
 
-A stateless Streamable HTTP MCP server is mounted at `/mcp` and protected by the same administrator bearer token (separate rate-limit bucket). Browser origins are restricted to `sourcecheck.pages.dev` and localhost; origin-less MCP clients work normally.
+A stateless Streamable HTTP MCP server is mounted at `/mcp` and protected by the same administrator bearer token (separate rate-limit bucket). Browser origins are restricted to `sourcecheck-76c.pages.dev` and localhost; origin-less MCP clients work normally.
 
 | Tool | Purpose |
 | --- | --- |
@@ -117,7 +117,7 @@ npm run deploy
 Frontend on Cloudflare Pages (connected to `yasinsk23/sourcecheck`, root directory `frontend`, build `npm run build`, output `dist`, env `VITE_API_URL=https://sourcecheck-api.yasinshaiksk23.workers.dev`):
 
 ```powershell
-cf.cmd pages deployments create sourcecheck --branch main
+cf.cmd pages deployments create sourcecheck
 ```
 
 Or deploy directly from `frontend/dist` with Wrangler:

@@ -257,6 +257,6 @@ export function createSourceCheckMcpHandler(env: Env) {
       "localhost",
       "127.0.0.1",
     ],
-    allowedOriginHostnames: ["sourcecheck.pages.dev", "localhost", "127.0.0.1"],
+    allowedOriginHostnames: ["sourcecheck-76c.pages.dev", "localhost", "127.0.0.1"],
   });
 }
