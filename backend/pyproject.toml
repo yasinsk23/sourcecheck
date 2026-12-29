@@ -1,0 +1,17 @@
+[project]
+name = "sourcecheck-backend"
+version = "0.1.0"
+description = "SourceCheck — permission verification and source-trust infrastructure"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+filterwarnings = ["error::DeprecationWarning:app.*"]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true

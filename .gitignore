@@ -1,10 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Environment
+.env
+.env.local
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Node (frontend, later milestones)
 node_modules/
 dist/
-.wrangler/
-.dev.vars
-.env
-*.db
-*.db-shm
-*.db-wal
-coverage/
-.DS_Store

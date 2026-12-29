@@ -1,0 +1,78 @@
+# SourceCheck local development environment (milestone 1).
+# Services: PostgreSQL, Redis, FastAPI API, Celery worker.
+# The MCP server and frontend are added in later milestones.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sourcecheck}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sourcecheck}
+      POSTGRES_DB: ${POSTGRES_DB:-sourcecheck}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sourcecheck} -d ${POSTGRES_DB:-sourcecheck}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+    env_file:
+      - .env
+    environment:
+      SOURCECHECK_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sourcecheck}:${POSTGRES_PASSWORD:-sourcecheck}@postgres:5432/${POSTGRES_DB:-sourcecheck}
+      SOURCECHECK_REDIS_URL: redis://redis:6379/0
+      SOURCECHECK_CELERY_BROKER_URL: redis://redis:6379/0
+      SOURCECHECK_CELERY_RESULT_BACKEND: redis://redis:6379/1
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build:
+      context: ./backend
+    env_file:
+      - .env
+    environment:
+      SOURCECHECK_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sourcecheck}:${POSTGRES_PASSWORD:-sourcecheck}@postgres:5432/${POSTGRES_DB:-sourcecheck}
+      SOURCECHECK_REDIS_URL: redis://redis:6379/0
+      SOURCECHECK_CELERY_BROKER_URL: redis://redis:6379/0
+      SOURCECHECK_CELERY_RESULT_BACKEND: redis://redis:6379/1
+    command: ["celery", "-A", "app.worker.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
