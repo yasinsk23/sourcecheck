@@ -22,7 +22,7 @@ Every decision is made by code, not a model. Unclear or conditional cases are qu
 
 ## Current status
 
-Milestone 3 — Worker API + D1, deterministic policy, receipts and SVG badges, admin review endpoints, authenticated MCP server, cron freshness refresh, and a React web app in FreeVault's dark burgundy + glass design (Check, Receipt, Directory, Admin console).
+Milestone 5 — Worker API + D1, deterministic policy, receipts and SVG badges with `/api/verify`, admin review endpoints, authenticated MCP server, cron freshness refresh, a React web app in FreeVault's dark burgundy + glass design (dark/light theme; Check, Receipt, Directory, Admin console), 40 verified starter receipts plus 6 quarantine examples, and automated GitHub → Cloudflare deploys.
 
 ## API overview
 
@@ -115,27 +115,31 @@ npm run deploy
 
 `worker/wrangler.jsonc` already contains the `sourcecheck-db` binding and `database_id`.
 
-Frontend on Cloudflare Pages (connected to `yasinsk23/sourcecheck`, root directory `frontend`, build `npm run build`, output `dist`, env `VITE_API_URL=https://sourcecheck-api.yasinshaiksk23.workers.dev`):
-
-```powershell
-cf.cmd pages deployments create sourcecheck
-```
-
-Or deploy directly from `frontend/dist` with Wrangler:
+Frontend on Cloudflare Pages is connected to `yasinsk23/sourcecheck` (production branch `main`, root directory `frontend`, build `npm run build`, output `dist`, env `VITE_API_URL=https://sourcecheck-api.yasinshaiksk23.workers.dev`), so pushes to `main` deploy automatically. Direct upload is still available:
 
 ```powershell
 cd frontend
 npm run build
-npx wrangler pages deploy dist --project-name sourcecheck
+npx wrangler pages deploy dist --project-name sourcecheck --branch main --force
 ```
+
+### Automated Worker deploys
+
+`.github/workflows/deploy.yml` runs typecheck/tests, applies D1 migrations, and deploys the Worker on every push to `main`. Add two GitHub repository secrets first:
+
+- `CLOUDFLARE_API_TOKEN` — token with Workers Scripts:Edit and D1:Edit permissions for account `a652b92d821a85896ce7c54b077abf3a`
+- `CLOUDFLARE_ACCOUNT_ID` — `a652b92d821a85896ce7c54b077abf3a`
+
+Worker secrets (`ADMIN_API_TOKEN`, `GITHUB_TOKEN`) are managed separately with `npx wrangler secret put` and are never stored in GitHub.
 
 ## Seeding the starter directory
 
-`worker/seed/curated.json` lists 40 permissive GitHub repositories checked by real SPDX evidence. The seed script runs each entry through the normal `/api/checks` endpoint (so no receipt is fabricated) and skips verified entries on re-runs:
+`worker/seed/curated.json` lists 40 permissive GitHub repositories checked by real SPDX evidence; `worker/seed/curated_review.json` lists 6 uncertain/copyleft examples for the admin review queue. The seed script runs each entry through the normal `/api/checks` endpoint (so no receipt is fabricated) and skips previously verified entries on re-runs:
 
 ```powershell
 cd worker
 node scripts/seed-directory.mjs --api https://sourcecheck-api.yasinshaiksk23.workers.dev
+node scripts/seed-directory.mjs --api https://sourcecheck-api.yasinshaiksk23.workers.dev --file seed/curated_review.json
 ```
 
 Set `GITHUB_TOKEN` as a Worker secret first to stay inside GitHub's API rate limit.

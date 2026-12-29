@@ -58,6 +58,17 @@ describe("SourceCheck UI", () => {
     );
   });
 
+  it("toggles and persists the light theme", () => {
+    render(<App />);
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    fireEvent.click(screen.getByRole("button", { name: "Switch to light theme" }));
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(localStorage.getItem("sourcecheck_theme")).toBe("light");
+    fireEvent.click(screen.getByRole("button", { name: "Switch to dark theme" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(localStorage.getItem("sourcecheck_theme")).toBe("dark");
+  });
+
   it("stores the admin token in sessionStorage only while unlocked", async () => {
     mockFetch((url) => {
       if (url.includes("/api/admin/stats")) return jsonResponse({ resources: { published: 1, quarantine: 2, rejected: 0 }, receipts: 3 });

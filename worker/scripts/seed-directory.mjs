@@ -5,7 +5,7 @@
  * so no receipt is fabricated and GitHub evidence is fetched live.
  *
  * Usage:
- *   node scripts/seed-directory.mjs [--api http://127.0.0.1:8787] [--dry-run] [--force]
+ *   node scripts/seed-directory.mjs [--api http://127.0.0.1:8787] [--file seed/curated.json] [--dry-run] [--force]
  *
  * Existing receipts are skipped by default (via /api/lookup) so re-runs stay
  * inside the public check rate limit; pass --force to re-check everything.
@@ -25,8 +25,10 @@ const apiBase = (
 ).replace(/\/+$/, "");
 const dryRun = args.includes("--dry-run");
 const force = args.includes("--force");
+const fileIndex = args.indexOf("--file");
+const seedFile = path.resolve(root, fileIndex >= 0 ? args[fileIndex + 1] : "seed/curated.json");
 
-const entries = JSON.parse(await readFile(path.join(root, "seed/curated.json"), "utf8"));
+const entries = JSON.parse(await readFile(seedFile, "utf8"));
 const summary = { verified: 0, needs_review: 0, restricted: 0, errors: 0, skipped: 0 };
 
 async function checkOne(input) {

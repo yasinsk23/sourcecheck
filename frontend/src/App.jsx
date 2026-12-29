@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router-dom";
-import { ShieldCheck } from "lucide-react";
+import { Moon, ShieldCheck, Sun } from "lucide-react";
+import { applyTheme, readTheme } from "./theme.js";
 import HomePage from "./pages/HomePage.jsx";
 import ReceiptPage from "./pages/ReceiptPage.jsx";
 import DirectoryPage from "./pages/DirectoryPage.jsx";
@@ -8,6 +9,11 @@ import AdminPage from "./pages/AdminPage.jsx";
 
 export default function App() {
   const [scrolled, setScrolled] = useState(false);
+  const [theme, setTheme] = useState(() => readTheme());
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -27,13 +33,24 @@ export default function App() {
               </span>
               <span className="brand-text">SourceCheck</span>
             </Link>
-            <nav className="nav-links" aria-label="Main navigation">
-              <NavLink to="/" end>
-                Check
-              </NavLink>
-              <NavLink to="/directory">Directory</NavLink>
-              <NavLink to="/admin">Admin</NavLink>
-            </nav>
+            <div className="nav-right">
+              <nav className="nav-links" aria-label="Main navigation">
+                <NavLink to="/" end>
+                  Check
+                </NavLink>
+                <NavLink to="/directory">Directory</NavLink>
+                <NavLink to="/admin">Admin</NavLink>
+              </nav>
+              <button
+                className="theme-toggle"
+                type="button"
+                aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+                title={theme === "light" ? "Dark theme" : "Light theme"}
+                onClick={() => setTheme((current) => (current === "light" ? "dark" : "light"))}
+              >
+                {theme === "light" ? <Moon size={17} /> : <Sun size={17} />}
+              </button>
+            </div>
           </div>
         </header>
 

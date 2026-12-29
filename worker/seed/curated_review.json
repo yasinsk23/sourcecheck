@@ -1,0 +1,8 @@
+[
+  "nodejs/node",
+  "python/cpython",
+  "numpy/numpy",
+  "jqlang/jq",
+  "git/git",
+  "grafana/grafana"
+]
