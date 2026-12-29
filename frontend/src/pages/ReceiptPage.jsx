@@ -10,6 +10,8 @@ export default function ReceiptPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
+  const [verification, setVerification] = useState(null);
+  const [verifying, setVerifying] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -29,6 +31,16 @@ export default function ReceiptPage() {
       active = false;
     };
   }, [id]);
+
+  async function verifyDigest() {
+    setVerifying(true);
+    try {
+      const result = await api("/api/verify", { method: "POST", body: receipt });
+      setVerification(result);
+    } finally {
+      setVerifying(false);
+    }
+  }
 
   async function copy(key, text) {
     try {
@@ -148,6 +160,20 @@ export default function ReceiptPage() {
           SHA-256 over the canonical receipt payload (resource, verdict, reasons, obligations, evidence, version,
           and issue time).
         </p>
+        <div className="summary-actions">
+          <button className="ghost-btn" type="button" onClick={verifyDigest} disabled={verifying}>
+            {verifying ? "Verifying…" : "Verify this receipt"}
+          </button>
+        </div>
+        {verification && (
+          <p className={verification.valid ? "success-banner" : "error-banner"} role="status">
+            {verification.valid
+              ? verification.is_latest
+                ? "Digest verified and this is the latest receipt."
+                : `Digest verified; a newer receipt (${verification.current_verdict}) exists.`
+              : "Digest did not match the stored receipt."}
+          </p>
+        )}
       </section>
 
       <section className="info-card">

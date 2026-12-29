@@ -112,6 +112,7 @@ interface GithubApiResponse {
     spdx_id?: string | null;
     name?: string | null;
     path?: string | null;
+    url?: string | null;
     html_url?: string | null;
   } | null;
   message?: string;
@@ -152,8 +153,11 @@ export async function fetchGithubMetadata(
   const licenseSpdx = spdx && spdx !== "NOASSERTION" ? spdx : null;
   const licensePath = data.license?.path;
   const htmlUrl = data.html_url || `https://github.com/${owner}/${repo}`;
+  // GitHub's REST license object exposes a canonical license definition URL;
+  // fall back to the repo's LICENSE file path when present.
   const licenseEvidenceUrl =
     data.license?.html_url ||
+    data.license?.url ||
     (licensePath ? `${htmlUrl}/blob/HEAD/${licensePath}` : null);
 
   return {

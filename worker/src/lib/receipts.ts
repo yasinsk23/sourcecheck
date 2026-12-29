@@ -49,7 +49,7 @@ export interface ReceiptRow {
   expires_at: string | null;
 }
 
-function canonicalPayload(input: {
+export function canonicalPayload(input: {
   canonicalKey: string;
   url: string;
   version: number;

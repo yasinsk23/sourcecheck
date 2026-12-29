@@ -4,7 +4,15 @@ import { PERMISSIVE_SPDX, CONDITIONAL_SPDX, LICENSE_ALIASES } from "./lib/policy
 import { SubmissionError, parseSubmission } from "./lib/github";
 import { enforceRateLimit, clientKey } from "./lib/rate-limit";
 import { errorResponse, jsonResponse, withSecurityHeaders } from "./lib/response";
-import { renderBadge, serializeReceipt, type ReceiptRow, type ResourceRow } from "./lib/receipts";
+import {
+  canonicalPayload,
+  renderBadge,
+  serializeReceipt,
+  sha256Hex,
+  type ReceiptEvidence,
+  type ReceiptRow,
+  type ResourceRow,
+} from "./lib/receipts";
 import {
   findResource,
   refreshBatch,
@@ -93,7 +101,7 @@ app.post("/api/checks", async (c) => {
     60,
     c.env.RATE_LIMIT_ENABLED === "true",
   );
-  if (!allowed) return errorResponse(429, "Too many checks. Please wait a minute and try again.");
+  if (!allowed) return errorResponse(429, "Too many checks. Please wait a minute and try again.", undefined, 60);
 
   let body: Record<string, unknown>;
   try {
@@ -167,6 +175,73 @@ app.get("/api/receipts/:id/badge", async (c) => {
       "Content-Type": "image/svg+xml; charset=utf-8",
       "Cache-Control": "public, max-age=300",
     },
+  });
+});
+
+/** Verify a receipt's canonical digest and compare it with the current verdict. */
+app.post("/api/verify", async (c) => {
+  let body: Record<string, unknown>;
+  try {
+    body = (await c.req.json()) as Record<string, unknown>;
+  } catch {
+    return errorResponse(400, "Send JSON with a receipt 'id' and 'digest'.");
+  }
+  const id = typeof body.id === "string" ? body.id.trim() : "";
+  if (!id) return errorResponse(400, "Provide a receipt 'id'.");
+  const stored = await c.env.DB
+    .prepare("SELECT * FROM receipts WHERE id = ?")
+    .bind(id)
+    .first<ReceiptRow>();
+  if (!stored) return errorResponse(404, "Receipt not found.");
+
+  const latest = await c.env.DB
+    .prepare("SELECT * FROM receipts WHERE resource_id = ? ORDER BY version DESC LIMIT 1")
+    .bind(stored.resource_id)
+    .first<ReceiptRow>();
+
+  const submittedDigest = typeof body.digest === "string" ? body.digest.trim().toLowerCase() : "";
+  let recomputedDigest: string | null = null;
+  let payloadUntampered: boolean | null = null;
+
+  const submittedReceipt =
+    body.receipt && typeof body.receipt === "object"
+      ? (body.receipt as Record<string, unknown>)
+      : body.resource && typeof body.resource === "object"
+        ? body
+        : null;
+  if (submittedReceipt) {
+    const submitted = submittedReceipt;
+    const resource = (submitted.resource ?? {}) as Record<string, unknown>;
+    const stringList = (value: unknown): string[] =>
+      Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+    const submittedEvidence = (submitted.evidence ?? {}) as ReceiptEvidence;
+    recomputedDigest = await sha256Hex(
+      canonicalPayload({
+        canonicalKey: String(resource.canonical_key ?? ""),
+        url: String(resource.url ?? ""),
+        version: Number(submitted.version),
+        verdict: String(submitted.verdict ?? ""),
+        reasons: stringList(submitted.reasons),
+        obligations: stringList(submitted.obligations),
+        evidence: submittedEvidence,
+        issuedAt: String(submitted.issued_at ?? ""),
+      }),
+    );
+    payloadUntampered = recomputedDigest === String(submitted.digest ?? "").toLowerCase();
+  }
+
+  const digestMatches = submittedDigest ? submittedDigest === stored.digest : payloadUntampered === true;
+  return jsonResponse({
+    valid: payloadUntampered === null ? digestMatches : digestMatches && payloadUntampered,
+    digest_matches: digestMatches,
+    payload_untampered: payloadUntampered,
+    receipt_id: stored.id,
+    stored_digest: stored.digest,
+    submitted_digest: submittedDigest || null,
+    recomputed_digest: recomputedDigest,
+    current_verdict: latest?.verdict ?? stored.verdict,
+    current_digest: latest?.digest ?? stored.digest,
+    is_latest: latest?.id === stored.id,
   });
 });
 
@@ -298,7 +373,7 @@ app.all("/mcp", async (c) => {
     60,
     c.env.RATE_LIMIT_ENABLED === "true",
   );
-  if (!allowed) return errorResponse(429, "Too many MCP requests. Please slow down and try again shortly.");
+  if (!allowed) return errorResponse(429, "Too many MCP requests. Please slow down and try again shortly.", undefined, 60);
   const handler = createSourceCheckMcpHandler(c.env);
   return handler.fetch(c.req.raw);
 });
@@ -314,6 +389,7 @@ app.get("/", (c) => {
       "/api/checks",
       "/api/lookup",
       "/api/receipts/{id}",
+      "/api/verify",
       "/api/resources",
       "/mcp",
     ],

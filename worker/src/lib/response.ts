@@ -46,9 +46,13 @@ export function jsonResponse(
   return new Response(JSON.stringify(data, null, 2), { status, headers });
 }
 
-export function errorResponse(status: number, detail: string, errors?: unknown[]): Response {
-  return jsonResponse(
-    errors ? { detail, errors } : { detail },
-    status,
-  );
+export function errorResponse(
+  status: number,
+  detail: string,
+  errors?: unknown[],
+  retryAfterSeconds?: number,
+): Response {
+  const response = jsonResponse(errors ? { detail, errors } : { detail }, status);
+  if (retryAfterSeconds) response.headers.set("Retry-After", String(retryAfterSeconds));
+  return response;
 }

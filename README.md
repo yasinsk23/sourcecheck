@@ -34,6 +34,7 @@ Milestone 3 — Worker API + D1, deterministic policy, receipts and SVG badges, 
 | `GET` | `/api/lookup?input=...` | Read the latest receipt for a submission without issuing a new one |
 | `GET` | `/api/receipts/{id}` | Public receipt with reasons, obligations, evidence, and digest |
 | `GET` | `/api/receipts/{id}/badge` | Embeddable SVG status badge |
+| `POST` | `/api/verify` | Verify a receipt digest and compare with the current verdict |
 | `GET` | `/api/resources` | Published resources (paginated) |
 | `GET` | `/api/resources/{id}` | Resource with receipt history and check log |
 | `GET` | `/api/admin/stats` | Resource and receipt counts (bearer token) |
@@ -127,6 +128,17 @@ cd frontend
 npm run build
 npx wrangler pages deploy dist --project-name sourcecheck
 ```
+
+## Seeding the starter directory
+
+`worker/seed/curated.json` lists 40 permissive GitHub repositories checked by real SPDX evidence. The seed script runs each entry through the normal `/api/checks` endpoint (so no receipt is fabricated) and skips verified entries on re-runs:
+
+```powershell
+cd worker
+node scripts/seed-directory.mjs --api https://sourcecheck-api.yasinshaiksk23.workers.dev
+```
+
+Set `GITHUB_TOKEN` as a Worker secret first to stay inside GitHub's API rate limit.
 
 ## Tests
 
