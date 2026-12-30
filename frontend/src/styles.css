@@ -30,26 +30,34 @@
   --radius-lg: 28px;
   --shadow-card: 0 24px 60px -30px rgba(0, 0, 0, 0.9);
   --glass-blur: blur(26px) saturate(185%) brightness(1.04);
-  --glass-bg: rgba(20, 16, 18, 0.56);
-  --glass-bg-strong: rgba(18, 15, 17, 0.78);
-  --glass-border: rgba(255, 255, 255, 0.2);
-  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
-  --glass-sheen: linear-gradient(140deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 44%, rgba(255, 255, 255, 0.08));
-  --glass-spot: rgba(255, 255, 255, 0.26);
-  --glass-edge: rgba(255, 255, 255, 0.42);
-  --glass-shadow: 0 30px 70px -34px rgba(0, 0, 0, 0.8), var(--glass-inset), inset 0 -28px 56px -40px rgba(255, 255, 255, 0.08);
-  --glass-shadow-hover: 0 42px 90px -36px rgba(0, 0, 0, 0.9), var(--glass-inset), inset 0 -28px 56px -36px rgba(255, 255, 255, 0.12);
+  --glass-bg: rgba(12, 15, 23, 0.54);
+  --glass-bg-strong: rgba(11, 13, 20, 0.78);
+  --glass-border: rgba(190, 220, 255, 0.16);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 0.5px rgba(190, 220, 255, 0.06);
+  --glass-sheen: linear-gradient(140deg, rgba(160, 205, 255, 0.12), rgba(255, 255, 255, 0.02) 44%, rgba(255, 150, 180, 0.06));
+  --glass-spot: rgba(180, 215, 255, 0.2);
+  --glass-edge: rgba(200, 228, 255, 0.36);
+  --glass-shadow: 0 30px 70px -34px rgba(0, 0, 0, 0.85), var(--glass-inset), inset 0 -28px 56px -40px rgba(120, 180, 255, 0.08);
+  --glass-shadow-hover: 0 42px 90px -36px rgba(0, 0, 0, 0.92), var(--glass-inset), inset 0 -28px 56px -36px rgba(120, 180, 255, 0.12);
+  --peak-border: rgba(160, 205, 255, 0.3);
+  --peak-fill: radial-gradient(80% 70% at 32% 8%, rgba(120, 185, 255, 0.34), rgba(120, 185, 255, 0.05) 54%, rgba(224, 74, 112, 0.16) 100%);
+  --peak-shadow:
+    inset 0 2px 2px rgba(190, 225, 255, 0.34),
+    inset 0 -30px 60px -30px rgba(120, 180, 255, 0.18),
+    0 30px 90px -40px rgba(0, 0, 0, 0.6);
+  --peak-opacity-a: 0.62;
+  --peak-opacity-b: 0.5;
   --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
-  /* Soft sky-to-cream backdrop recreated from the supplied reference image. */
+  /* Dark aurora: same cool-blue / warm-cream palette as the light backdrop, tuned for night. */
   --bg-image:
-    radial-gradient(115% 95% at 0% 0%, #6fa6ca 0%, rgba(111, 166, 202, 0.86) 22%, rgba(142, 185, 211, 0.46) 46%, rgba(142, 185, 211, 0) 72%),
-    radial-gradient(95% 88% at 100% 0%, #fefbf5 0%, rgba(254, 251, 245, 0.92) 30%, rgba(252, 246, 238, 0.3) 62%, rgba(252, 246, 238, 0) 84%),
-    radial-gradient(80% 72% at 16% 100%, #cfe0ec 0%, rgba(207, 224, 236, 0) 68%),
-    radial-gradient(88% 82% at 94% 98%, #f7e5cf 0%, rgba(247, 229, 207, 0) 72%),
-    linear-gradient(132deg, #8fb8d3 0%, #d6e2e8 38%, #f4f0e9 67%, #f7ead8 100%);
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
+    radial-gradient(110% 90% at 6% 0%, rgba(62, 136, 186, 0.52) 0%, rgba(42, 98, 144, 0.26) 30%, rgba(20, 40, 70, 0) 62%),
+    radial-gradient(90% 85% at 100% 6%, rgba(236, 205, 170, 0.18) 0%, rgba(170, 110, 110, 0.1) 34%, rgba(120, 70, 80, 0) 66%),
+    radial-gradient(85% 85% at 88% 100%, rgba(176, 38, 86, 0.36) 0%, rgba(110, 24, 60, 0.16) 38%, rgba(80, 20, 45, 0) 70%),
+    radial-gradient(80% 70% at 12% 96%, rgba(34, 88, 128, 0.34) 0%, rgba(20, 50, 80, 0) 70%),
+    linear-gradient(160deg, #0a0f17 0%, #0c0a12 48%, #130910 100%);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
   --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --font-display: "Sora Variable", "Sora", "Inter Variable", -apple-system, sans-serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "Cascadia Code", Consolas, monospace;
@@ -90,7 +98,7 @@ body::before {
   background-repeat: repeat, no-repeat;
 }
 
-/* Dark theme dims the bright backdrop with a warm scrim so light text stays legible. */
+/* Dark theme vignette keeps the aurora deep at the edges without washing it out. */
 body::after {
   content: "";
   position: fixed;
@@ -98,8 +106,8 @@ body::after {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(90% 70% at 12% 8%, rgba(20, 13, 18, 0.5), transparent 68%),
-    linear-gradient(160deg, rgba(14, 11, 13, 0.6) 0%, rgba(9, 8, 10, 0.7) 100%);
+    radial-gradient(120% 105% at 50% 18%, transparent 52%, rgba(4, 6, 11, 0.62) 100%),
+    linear-gradient(180deg, rgba(6, 8, 13, 0.08) 0%, rgba(5, 5, 10, 0.32) 100%);
   transition: opacity 0.6s var(--ease-ios);
 }
 
@@ -185,16 +193,12 @@ code,
   z-index: -1;
   pointer-events: none;
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  background:
-    radial-gradient(80% 70% at 32% 8%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08) 54%, rgba(255, 255, 255, 0.18) 100%);
+  border: 1px solid var(--peak-border);
+  background: var(--peak-fill);
   backdrop-filter: blur(22px) saturate(170%) brightness(1.05);
   -webkit-backdrop-filter: blur(22px) saturate(170%) brightness(1.05);
-  box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.75),
-    inset 0 -30px 60px -30px rgba(255, 255, 255, 0.28),
-    0 30px 90px -40px rgba(30, 70, 110, 0.35);
-  opacity: 0.34;
+  box-shadow: var(--peak-shadow);
+  opacity: var(--peak-opacity-a);
   will-change: transform;
 }
 
@@ -211,7 +215,7 @@ code,
   height: 28vmax;
   right: -16vmax;
   bottom: -13vmax;
-  opacity: 0.26;
+  opacity: var(--peak-opacity-b);
   animation: peak-drift-b 28s var(--ease-soft) infinite alternate;
 }
 
@@ -1545,18 +1549,26 @@ code,
   --glass-spot: rgba(255, 255, 255, 0.72);
   --glass-shadow: 0 28px 64px -34px rgba(40, 70, 100, 0.35), var(--glass-inset), inset 0 -26px 52px -38px rgba(255, 255, 255, 0.45);
   --glass-shadow-hover: 0 40px 84px -36px rgba(40, 70, 100, 0.42), var(--glass-inset), inset 0 -26px 52px -34px rgba(255, 255, 255, 0.55);
+  --peak-border: rgba(255, 255, 255, 0.55);
+  --peak-fill: radial-gradient(80% 70% at 32% 8%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08) 54%, rgba(255, 255, 255, 0.18) 100%);
+  --peak-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.75),
+    inset 0 -30px 60px -30px rgba(255, 255, 255, 0.28),
+    0 30px 90px -40px rgba(30, 70, 110, 0.35);
+  --peak-opacity-a: 0.55;
+  --peak-opacity-b: 0.45;
+  /* Soft sky-to-cream backdrop recreated from the supplied reference image. */
+  --bg-image:
+    radial-gradient(115% 95% at 0% 0%, #6fa6ca 0%, rgba(111, 166, 202, 0.86) 22%, rgba(142, 185, 211, 0.46) 46%, rgba(142, 185, 211, 0) 72%),
+    radial-gradient(95% 88% at 100% 0%, #fefbf5 0%, rgba(254, 251, 245, 0.92) 30%, rgba(252, 246, 238, 0.3) 62%, rgba(252, 246, 238, 0) 84%),
+    radial-gradient(80% 72% at 16% 100%, #cfe0ec 0%, rgba(207, 224, 236, 0) 68%),
+    radial-gradient(88% 82% at 94% 98%, #f7e5cf 0%, rgba(247, 229, 207, 0) 72%),
+    linear-gradient(132deg, #8fb8d3 0%, #d6e2e8 38%, #f4f0e9 67%, #f7ead8 100%);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
 }
 
 :root[data-theme="light"] body::after {
   opacity: 0;
-}
-
-:root[data-theme="light"] .app-shell::before {
-  opacity: 0.55;
-}
-
-:root[data-theme="light"] .app-shell::after {
-  opacity: 0.45;
 }
 
 :root[data-theme="light"] .check-field,
