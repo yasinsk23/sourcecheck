@@ -27,7 +27,7 @@ Every decision is made by code, not a model. Unclear or conditional cases are qu
 
 ## Current status
 
-Milestone 6 — Worker API + D1, deterministic policy, receipts and SVG badges with `/api/verify`, public trust queue, admin review endpoints, authenticated MCP server, cron freshness refresh, a React web app in FreeVault's dark burgundy + glass design (dark/light theme; Check, Receipt, Directory, Review queue, Admin console), SEO metadata, a zero-dependency verification CLI, 40 verified starter receipts plus 6 quarantine examples, and automated GitHub → Cloudflare deploys.
+Milestone 7 — Worker API + D1, deterministic policy, receipts and SVG badges with `/api/verify` and digest-pinned staleness detection, license/archive change audit events, public trust queue, admin review endpoints, authenticated MCP server (including `get_license_changes`), cron freshness refresh, a React web app in FreeVault's dark burgundy + glass design (dark/light theme; Check, Receipt, Directory, Review queue, Admin console), SEO metadata, a zero-dependency verification CLI, 40 verified starter receipts plus 6 quarantine examples, and automated GitHub → Cloudflare deploys.
 
 ## API overview
 
@@ -38,7 +38,7 @@ Milestone 6 — Worker API + D1, deterministic policy, receipts and SVG badges w
 | `POST` | `/api/checks` | Submit `{"input": "owner/repo"}` or `{"input": "https://..."}`; returns resource + receipt |
 | `GET` | `/api/lookup?input=...` | Read the latest receipt for a submission without issuing a new one |
 | `GET` | `/api/receipts/{id}` | Public receipt with reasons, obligations, evidence, and digest |
-| `GET` | `/api/receipts/{id}/badge` | Embeddable SVG status badge |
+| `GET` | `/api/receipts/{id}/badge` | Embeddable SVG status badge (add `?digest=<sha256>` to flag staleness when the receipt changes) |
 | `POST` | `/api/verify` | Verify a receipt digest and compare with the current verdict |
 | `GET` | `/api/queue` | Public trust queue of quarantined items (no private evidence) |
 | `GET` | `/api/resources` | Published resources (paginated) |
@@ -65,6 +65,7 @@ A stateless Streamable HTTP MCP server is mounted at `/mcp` and protected by the
 | `review_resource` | Record a human permission decision with HTTPS evidence |
 | `refresh_due` | Re-check up to 20 due GitHub repositories |
 | `get_audit_logs` | Recent submissions, reviews, and refresh events |
+| `get_license_changes` | Recent license or archive-state changes detected by re-checks, with old and new values |
 
 Client configuration (the client must support an `Authorization` header):
 
@@ -83,6 +84,18 @@ Client configuration (the client must support an `Authorization` header):
 ```
 
 All approvals remain deterministic; MCP tools can only supply evidence, run checks, and advance safe batches.
+
+## License-change alerts and pinned badges
+
+Every re-check compares the fresh license SPDX and archive state with the stored values. Any change is written to `audit_logs` as a `license.changed` or `archived.changed` event with the old and new values (also visible in `/api/admin/audit-logs` and the MCP `get_license_changes` tool), and a new receipt version is issued with the updated verdict.
+
+Badges can be pinned to a specific receipt digest:
+
+```html
+<img src="https://sourcecheck-api.yasinshaiksk23.workers.dev/api/receipts/RECEIPT_ID/badge?digest=RECEIPT_DIGEST" alt="SourceCheck pinned badge" />
+```
+
+If the resource later receives a different receipt, the pinned badge renders as **pinned digest outdated** instead of silently changing. The receipt page offers a copyable pinned snippet for each receipt.
 
 ## Local development
 

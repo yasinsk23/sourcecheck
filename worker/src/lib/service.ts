@@ -182,6 +182,21 @@ export async function runCheck(
     resourceId = Number(inserted?.id);
   }
 
+  if (existing && existing.license_spdx !== license.spdx_id) {
+    await logAudit(db, resourceId, "license.changed", "system", {
+      canonical_key: parsed.canonicalKey,
+      from: existing.license_spdx,
+      to: license.spdx_id,
+    }, now);
+  }
+  if (existing && Boolean(existing.archived) !== Boolean(archived)) {
+    await logAudit(db, resourceId, "archived.changed", "system", {
+      canonical_key: parsed.canonicalKey,
+      from: Boolean(existing.archived),
+      to: Boolean(archived),
+    }, now);
+  }
+
   await logCheck(
     db,
     resourceId,

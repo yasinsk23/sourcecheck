@@ -216,6 +216,30 @@ function createSourceCheckMcpServer(env: Env): McpServer {
   );
 
   server.registerTool(
+    "get_license_changes",
+    {
+      description:
+        "Return recent license or archive-state changes detected by automated re-checks, with the old and new values.",
+      inputSchema: z.object({ limit: z.number().int().min(1).max(100).optional() }),
+    },
+    async ({ limit = 50 }) => {
+      const rows = await env.DB
+        .prepare(
+          "SELECT * FROM audit_logs WHERE action IN ('license.changed', 'archived.changed') ORDER BY created_at DESC LIMIT ?",
+        )
+        .bind(limit)
+        .all();
+      return jsonResult({
+        count: rows.results.length,
+        items: rows.results.map((row) => ({
+          ...row,
+          detail: parseJsonObject((row as { detail_json?: unknown }).detail_json),
+        })),
+      });
+    },
+  );
+
+  server.registerTool(
     "refresh_due",
     {
       description: "Re-check up to 20 due GitHub repositories against upstream license and archive state.",

@@ -54,8 +54,9 @@ export async function api(path, { method = "GET", body, admin = false } = {}) {
   return data;
 }
 
-export function badgeUrl(receiptId) {
-  return `${API_BASE}/api/receipts/${encodeURIComponent(receiptId)}/badge`;
+export function badgeUrl(receiptId, digest) {
+  const base = `${API_BASE}/api/receipts/${encodeURIComponent(receiptId)}/badge`;
+  return digest ? `${base}?digest=${encodeURIComponent(digest)}` : base;
 }
 
 export function receiptApiUrl(receiptId) {

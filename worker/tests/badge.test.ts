@@ -3,8 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderBadge, sha256Hex } from "../src/lib/receipts";
 
 const originalFetch = globalThis.fetch;
+let fixtureSpdx = "MIT";
 
 beforeEach(() => {
+  fixtureSpdx = "MIT";
   vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
     if (url.startsWith("https://api.github.test/repos/")) {
@@ -15,7 +17,7 @@ beforeEach(() => {
             description: "Badge test project",
             archived: false,
             stargazers_count: 10,
-            license: { spdx_id: "MIT", name: "MIT License" },
+            license: { spdx_id: fixtureSpdx, name: fixtureSpdx === "NOASSERTION" ? "Other" : fixtureSpdx },
           }),
           { status: 200, headers: { "Content-Type": "application/json" } },
         ),
@@ -88,6 +90,43 @@ describe("Badges and receipt verification", () => {
     expect(invalidBody.recomputed_digest).not.toBe(first.receipt.digest);
   });
 
+  it("flags pinned badge mismatches and records license changes", async () => {
+    fixtureSpdx = "MIT";
+    const first = await post("/api/checks", { input: "octocat/license-watch" });
+    const firstBody = (await first.json()) as {
+      resource: { id: number };
+      receipt: { id: string; digest: string; verdict: string };
+    };
+    expect(firstBody.receipt.verdict).toBe("verified");
+
+    fixtureSpdx = "GPL-3.0-only";
+    const second = await post("/api/checks", { input: "octocat/license-watch" });
+    const secondBody = (await second.json()) as {
+      receipt: { id: string; digest: string; verdict: string; version: number };
+    };
+    expect(secondBody.receipt.version).toBe(2);
+    expect(secondBody.receipt.verdict).toBe("needs_review");
+
+    const audit = await SELF.fetch("https://example.com/api/admin/audit-logs", {
+      headers: { Authorization: "Bearer test-admin-token" },
+    });
+    const auditBody = (await audit.json()) as { items: { action: string; detail_json: string }[] };
+    const change = auditBody.items.find((item) => item.action === "license.changed");
+    expect(change).toBeDefined();
+    expect(change?.detail_json).toContain("MIT");
+    expect(change?.detail_json).toContain("GPL-3.0-only");
+
+    const pinnedOld = await SELF.fetch(
+      `https://example.com/api/receipts/${secondBody.receipt.id}/badge?digest=${firstBody.receipt.digest}`,
+    );
+    expect(await pinnedOld.text()).toContain("pinned digest outdated");
+
+    const pinnedCurrent = await SELF.fetch(
+      `https://example.com/api/receipts/${secondBody.receipt.id}/badge?digest=${secondBody.receipt.digest}`,
+    );
+    expect(await pinnedCurrent.text()).toContain("needs review");
+  });
+
   it("publishes quarantined items on the trust queue without private evidence", async () => {
     const created = await post("/api/checks", { input: "https://example.org/public/statement" });
     const createdBody = (await created.json()) as { resource: { id: number } };
@@ -107,16 +146,18 @@ describe("Badges and receipt verification", () => {
     const response = await SELF.fetch("https://example.com/api/queue");
     expect(response.status).toBe(200);
     const data = (await response.json()) as { items: Record<string, unknown>[] };
-    expect(data.items.length).toBe(0);
+    expect(data.items.some((item) => item.url === "https://example.org/public/statement")).toBe(false);
+    const baseline = data.items.length;
 
     await post("/api/checks", { input: "https://example.org/unclear/license" });
     const queue = await SELF.fetch("https://example.com/api/queue");
     const queued = (await queue.json()) as { count: number; items: Record<string, unknown>[] };
-    expect(queued.count).toBe(1);
-    expect(queued.items[0].url).toBe("https://example.org/unclear/license");
-    expect(queued.items[0].reasons).toBeDefined();
-    expect(JSON.stringify(queued.items[0])).not.toContain("private/evidence");
-    expect(JSON.stringify(queued.items[0])).not.toContain("secret-reviewer");
+    expect(queued.count).toBe(baseline + 1);
+    const target = queued.items.find((item) => item.url === "https://example.org/unclear/license");
+    expect(target).toBeDefined();
+    expect(target?.reasons).toBeDefined();
+    expect(JSON.stringify(target)).not.toContain("private/evidence");
+    expect(JSON.stringify(target)).not.toContain("secret-reviewer");
   });
 
   it("issues a new version when human review changes the verdict", async () => {

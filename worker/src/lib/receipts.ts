@@ -205,16 +205,18 @@ function escapeXml(text: string): string {
   });
 }
 
-export function renderBadge(verdict: string, digest: string): string {
+export function renderBadge(verdict: string, digest: string, labelOverride?: string): string {
   const style = BADGE_STYLES[verdict] ?? BADGE_STYLES.needs_review;
   const shortDigest = digest.slice(0, 8);
-  const label = escapeXml(style.label);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="218" height="20" role="img" aria-label="SourceCheck: ${label}">
+  const label = escapeXml(labelOverride ?? style.label);
+  const valueWidth = Math.max(140, Math.ceil(label.length * 7.2) + 24);
+  const totalWidth = 78 + valueWidth;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalWidth}" height="20" role="img" aria-label="SourceCheck: ${label}">
   <title>SourceCheck ${label} (${escapeXml(shortDigest)})</title>
-  <rect width="218" height="20" rx="3" fill="#1c1917"/>
-  <rect x="78" width="140" height="20" rx="3" fill="${style.color}"/>
+  <rect width="${totalWidth}" height="20" rx="3" fill="#1c1917"/>
+  <rect x="78" width="${valueWidth}" height="20" rx="3" fill="${style.color}"/>
   <rect x="74" width="4" height="20" fill="${style.color}"/>
   <text x="39" y="14" fill="#fafaf9" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">SourceCheck</text>
-  <text x="148" y="14" fill="#ffffff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">${label}</text>
+  <text x="${78 + valueWidth / 2}" y="14" fill="#ffffff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">${label}</text>
 </svg>`;
 }

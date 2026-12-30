@@ -91,8 +91,17 @@ describe("SourceCheck MCP server", () => {
         "review_resource",
         "refresh_due",
         "get_audit_logs",
+        "get_license_changes",
       ]),
     );
+  });
+
+  it("exposes recent license changes through get_license_changes", async () => {
+    const changes = await callTool("get_license_changes", { limit: 5 });
+    expect(changes.isError).toBe(false);
+    const body = JSON.parse(changes.text) as { count: number; items: unknown[] };
+    expect(Array.isArray(body.items)).toBe(true);
+    expect(body.count).toBe(body.items.length);
   });
 
   it("checks a submission and reviews a quarantined URL through tools", async () => {

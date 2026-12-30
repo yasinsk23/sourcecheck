@@ -170,10 +170,15 @@ app.get("/api/receipts/:id/badge", async (c) => {
     .bind(c.req.param("id"))
     .first<Pick<ReceiptRow, "verdict" | "digest">>();
   if (!receipt) return errorResponse(404, "Receipt not found.");
-  return new Response(renderBadge(receipt.verdict, receipt.digest), {
+  const pinned = c.req.query("digest")?.trim().toLowerCase();
+  const pinnedMismatch = Boolean(pinned && pinned !== receipt.digest.toLowerCase());
+  const svg = pinnedMismatch
+    ? renderBadge("stale", receipt.digest, "pinned digest outdated")
+    : renderBadge(receipt.verdict, receipt.digest);
+  return new Response(svg, {
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=300",
+      "Cache-Control": pinned ? "public, max-age=60" : "public, max-age=300",
     },
   });
 });

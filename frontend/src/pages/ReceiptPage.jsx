@@ -67,6 +67,7 @@ export default function ReceiptPage() {
 
   const { resource, evidence } = receipt;
   const embed = `<img src="${badgeUrl(receipt.id)}" alt="SourceCheck: ${receipt.verdict.replace("_", " ")}" />`;
+  const pinnedEmbed = `<img src="${badgeUrl(receipt.id, receipt.digest)}" alt="SourceCheck: pinned receipt ${receipt.digest.slice(0, 8)}" />`;
   const evidenceItems = [
     ["License SPDX", evidence.license_spdx],
     ["License name", evidence.license_name],
@@ -185,6 +186,17 @@ export default function ReceiptPage() {
           </button>
         </div>
         <code className="digest-code">{embed}</code>
+        <div className="digest-head">
+          <h3>Pin this receipt digest</h3>
+          <button className="ghost-btn" type="button" onClick={() => copy("pinned", pinnedEmbed)}>
+            {copied === "pinned" ? <CheckCircle2 size={15} /> : <Copy size={15} />}
+            {copied === "pinned" ? "Copied" : "Copy pinned HTML"}
+          </button>
+        </div>
+        <code className="digest-code">{pinnedEmbed}</code>
+        <p className="muted">
+          A pinned badge shows <strong>pinned digest outdated</strong> if the resource later gets a different receipt.
+        </p>
         <div className="summary-actions">
           <a className="ghost-btn" href={receiptApiUrl(receipt.id)} target="_blank" rel="noreferrer">
             <FileJson size={15} /> Receipt JSON
