@@ -23,6 +23,53 @@ export default function App() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Liquid glass: let the specular highlight follow the pointer across glass surfaces.
+  useEffect(() => {
+    const selector = ".glass-window, .info-card, .state-card, .stat-card, .page-head, .back-link, .nav-inner";
+    let active = null;
+    let frame = 0;
+    let lastEvent = null;
+
+    const clear = (el) => {
+      if (!el) return;
+      el.style.removeProperty("--glass-x");
+      el.style.removeProperty("--glass-y");
+    };
+    const paint = () => {
+      frame = 0;
+      if (!active || !lastEvent) return;
+      const rect = active.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = Math.min(100, Math.max(0, ((lastEvent.clientX - rect.left) / rect.width) * 100));
+      const y = Math.min(100, Math.max(0, ((lastEvent.clientY - rect.top) / rect.height) * 100));
+      active.style.setProperty("--glass-x", `${x.toFixed(1)}%`);
+      active.style.setProperty("--glass-y", `${y.toFixed(1)}%`);
+    };
+    const onMove = (event) => {
+      if (event.pointerType === "touch") return;
+      const next = event.target instanceof Element ? event.target.closest(selector) : null;
+      if (next !== active) {
+        clear(active);
+        active = next;
+      }
+      if (!active) return;
+      lastEvent = event;
+      if (!frame) frame = window.requestAnimationFrame(paint);
+    };
+    const onLeave = () => {
+      clear(active);
+      active = null;
+    };
+    document.addEventListener("pointermove", onMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      clear(active);
+      document.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
+
   return (
     <BrowserRouter>
       <div className="app-shell">
