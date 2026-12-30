@@ -105,84 +105,113 @@ export default function HomePage() {
   return (
     <div className="home-page">
       <section className="hero glass-window">
-        <p className="eyebrow">Open-source permissions, explained</p>
-        <h1>
-          Permission receipts <span>you can verify.</span>
-        </h1>
-        <p className="lede">
-          Paste a GitHub repository or any public URL. SourceCheck checks the license, provenance, and evidence
-          freshness with deterministic code — never a model — and issues a hashed receipt you can embed anywhere.
-        </p>
-
-        <form
-          className="check-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            submit(input);
-          }}
-        >
-          <div className="check-field">
-            <Search size={19} aria-hidden="true" />
-            <input
-              type="text"
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              placeholder="owner/repo or https://example.org/resource"
-              aria-label="Repository or resource URL"
-              autoComplete="off"
-              spellCheck="false"
-            />
-            <button className="primary-btn" type="submit" disabled={loading || !input.trim()}>
-              {loading ? "Checking…" : "Check permission"}
-            </button>
-          </div>
-          <div className="example-row">
-            <span>Try:</span>
-            {EXAMPLES.map((example) => (
-              <button
-                key={example}
-                type="button"
-                className="example-chip"
-                onClick={() => {
-                  setInput(example);
-                  submit(example);
-                }}
-              >
-                {example}
-              </button>
-            ))}
-          </div>
-        </form>
-
-        {error && (
-          <p className="error-banner" role="alert">
-            <ShieldAlert size={16} /> {error}
+        <div className="hero-copy">
+          <p className="eyebrow">Open-source permissions, explained</p>
+          <h1>
+            Permission receipts <span>you can verify.</span>
+          </h1>
+          <p className="lede">
+            Paste a GitHub repository or any public URL. SourceCheck checks the license, provenance, and evidence
+            freshness with deterministic code — never a model — and issues a hashed receipt you can embed anywhere.
           </p>
-        )}
+
+          <form
+            className="check-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              submit(input);
+            }}
+          >
+            <div className="check-field">
+              <Search size={19} aria-hidden="true" />
+              <input
+                type="text"
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                placeholder="owner/repo or https://example.org/resource"
+                aria-label="Repository or resource URL"
+                autoComplete="off"
+                spellCheck="false"
+              />
+              <button className="primary-btn" type="submit" disabled={loading || !input.trim()}>
+                {loading ? "Checking…" : "Check permission"}
+              </button>
+            </div>
+            <div className="example-row">
+              <span>Try:</span>
+              {EXAMPLES.map((example) => (
+                <button
+                  key={example}
+                  type="button"
+                  className="example-chip"
+                  onClick={() => {
+                    setInput(example);
+                    submit(example);
+                  }}
+                >
+                  {example}
+                </button>
+              ))}
+            </div>
+          </form>
+
+          {error && (
+            <p className="error-banner" role="alert">
+              <ShieldAlert size={16} /> {error}
+            </p>
+          )}
+        </div>
+
+        <aside className="hero-specimen" aria-label="Specimen receipt">
+          <div className="specimen-head">
+            <span className="specimen-label">Specimen receipt</span>
+            <span className="specimen-dot" aria-hidden="true" />
+          </div>
+          <div className="specimen-verdict">
+            <CheckCircle2 size={18} aria-hidden="true" /> Verified permission
+          </div>
+          <dl className="specimen-rows">
+            <div>
+              <dt>Resource</dt>
+              <dd>owner/repository</dd>
+            </div>
+            <div>
+              <dt>License</dt>
+              <dd>MIT</dd>
+            </div>
+            <div>
+              <dt>Digest</dt>
+              <dd>sha256:••••••••</dd>
+            </div>
+          </dl>
+          <p className="specimen-note">
+            Illustrative only. Live receipts carry the actual resource, verdict, evidence, and SHA-256 digest.
+          </p>
+        </aside>
       </section>
 
       {result && <ReceiptSummary result={result} />}
 
       <section className="how-grid" aria-label="How SourceCheck works">
-        <article className="info-card">
+        <article className="info-card how-card how-lead">
           <span className="step-num">01</span>
-          <h3>Deterministic policy</h3>
+          <h2>Deterministic policy</h2>
           <p>
             Permissive SPDX licenses earn a verified receipt. Copyleft, custom, or unclear terms are quarantined
             with a plain-English explanation instead of a guess.
           </p>
         </article>
-        <article className="info-card">
+        <article className="info-card how-card">
           <span className="step-num">02</span>
-          <h3>Human evidence gate</h3>
+          <h2>Human evidence gate</h2>
           <p>
             Generic URLs never self-approve. A reviewer records a permission basis, an HTTPS evidence link, and a
             review expiry date before a verified receipt is issued.
           </p>
         </article>
-        <article className="info-card">
+        <article className="info-card how-card">
           <span className="step-num">03</span>
-          <h3>Freshness &amp; digest</h3>
+          <h2>Freshness &amp; digest</h2>
           <p>
             Scheduled checks catch license changes, archived projects, and stale evidence. Every receipt is hashed
             so anyone can verify what was asserted.

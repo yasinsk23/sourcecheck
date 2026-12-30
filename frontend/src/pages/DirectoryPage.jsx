@@ -68,7 +68,19 @@ export default function DirectoryPage() {
         <span className="count-label">{total} published</span>
       </div>
 
-      {loading && <div className="state-card">Loading directory…</div>}
+      {loading && (
+        <div className="directory-grid" aria-busy="true">
+          <p className="sr-only">Loading directory…</p>
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div key={index} className="info-card skeleton-card" aria-hidden="true">
+              <div className="skeleton-line w-30" />
+              <div className="skeleton-line w-70" />
+              <div className="skeleton-line w-100" />
+              <div className="skeleton-line w-50" />
+            </div>
+          ))}
+        </div>
+      )}
       {error && <p className="error-banner" role="alert">{error}</p>}
       {!loading && !error && filtered.length === 0 && (
         <div className="state-card">

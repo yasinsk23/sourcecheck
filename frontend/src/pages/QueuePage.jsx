@@ -32,7 +32,19 @@ export default function QueuePage() {
         </p>
       </div>
 
-      {loading && <div className="state-card">Loading review queue…</div>}
+      {loading && (
+        <div className="queue-list" aria-busy="true">
+          <p className="sr-only">Loading review queue…</p>
+          {Array.from({ length: 3 }).map((_, index) => (
+            <div key={index} className="info-card skeleton-card" aria-hidden="true">
+              <div className="skeleton-line w-30" />
+              <div className="skeleton-line w-60" />
+              <div className="skeleton-line w-100" />
+              <div className="skeleton-line w-80" />
+            </div>
+          ))}
+        </div>
+      )}
       {error && <p className="error-banner" role="alert">{error}</p>}
       {!loading && !error && items.length === 0 && (
         <div className="state-card">

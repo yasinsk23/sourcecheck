@@ -175,6 +175,10 @@ node src/index.mjs https://example.org/assets/font.woff2 --check --json
 
 It reports whether the local digest matches, whether the receipt is still current (`/api/verify`), the plain-language reasons and obligations, and the badge/JSON URLs. Run `npm test` in `cli/` for its local mock-server test suite.
 
+## Design system
+
+The visual language (midnight aurora dark theme, sky-to-cream light theme, liquid glass surfaces, Sora + Geist + JetBrains Mono typography, asymmetric layouts, and Astryx-aligned motion tokens) is documented in [`.stitch/DESIGN.md`](.stitch/DESIGN.md). It is Stitch-compatible, so screens can be generated or refined in Google Stitch from the same source of truth.
+
 ## Tests
 
 Worker integration tests run in `@cloudflare/vitest-pool-workers` against a migrated local D1 database with GitHub API responses stubbed:

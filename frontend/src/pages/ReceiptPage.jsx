@@ -52,7 +52,20 @@ export default function ReceiptPage() {
     }
   }
 
-  if (loading) return <div className="state-card">Loading receipt…</div>;
+  if (loading) {
+    return (
+      <div className="receipt-page" aria-busy="true">
+        <div className="info-card skeleton-card" aria-hidden="true">
+          <p className="sr-only">Loading receipt…</p>
+          <div className="skeleton-line w-30" />
+          <div className="skeleton-line w-60 skeleton-title" />
+          <div className="skeleton-line w-80" />
+          <div className="skeleton-line w-100" />
+          <div className="skeleton-line w-40" />
+        </div>
+      </div>
+    );
+  }
   if (error || !receipt) {
     return (
       <div className="state-card">
